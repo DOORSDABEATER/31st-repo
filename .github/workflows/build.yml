@@ -1,0 +1,50 @@
+name: Build Divinity
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: plugin/pom.xml
+
+      - name: Set up Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: '3.9.9'
+
+      - name: Build Divinity plugin
+        run: mvn -B -U -f plugin/pom.xml clean package
+
+      - name: Package Divinity resource pack
+        run: |
+          cd resourcepack
+          zip -r ../Divinity-resourcepack.zip assets/divinity
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Divinity-Build
+          path: |
+            plugin/target/*.jar
+            Divinity-resourcepack.zip
+          if-no-files-found: error
+          retention-days: 14
