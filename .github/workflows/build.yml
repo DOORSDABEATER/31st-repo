@@ -21,6 +21,24 @@ jobs:
       - name: Extract source
         run: unzip -oq Divinity-Source-full.zip -d .
 
+      - name: Fix Java compilation error
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          file = Path("plugin/src/main/java/dev/des/divinity/mining/AreaMiningListener.java")
+          source = file.read_text()
+
+          old = "tool.editMeta(Damageable.class, d -> d.setDamage(d.getDamage() + cost));"
+          new = "final int damageCost = cost;\n        tool.editMeta(Damageable.class, d -> d.setDamage(d.getDamage() + damageCost));"
+
+          if old not in source:
+              raise SystemExit("Expected source line not found; refusing to apply an uncertain patch.")
+
+          file.write_text(source.replace(old, new, 1))
+          print("Applied AreaMiningListener lambda fix.")
+          PY
+
       - name: Set up Java 25
         uses: actions/setup-java@v5
         with:
