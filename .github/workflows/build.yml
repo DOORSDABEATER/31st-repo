@@ -18,8 +18,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract source
+        run: unzip -q Divinity-Source-full.zip -d .
+
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
@@ -31,15 +34,15 @@ jobs:
         with:
           maven-version: '3.9.9'
 
-      - name: Build Divinity plugin
+      - name: Build plugin
         run: mvn -B -U -f plugin/pom.xml clean package
 
-      - name: Package Divinity resource pack
+      - name: Package resource pack
         run: |
           cd resourcepack
           zip -r ../Divinity-resourcepack.zip assets/divinity
 
-      - name: Upload build outputs
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Divinity-Build
